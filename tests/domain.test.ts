@@ -124,3 +124,11 @@ describe("form validation", () => {
     expect(r.success).toBe(false);
   });
 });
+
+import { easternLocalToISO } from "@/lib/domain/validation";
+describe("deadline timezone", () => {
+  it("interprets procurement deadlines as Eastern time across DST", () => {
+    expect(easternLocalToISO("2027-01-15T15:00")).toBe("2027-01-15T20:00:00.000Z"); // EST
+    expect(easternLocalToISO("2027-07-15T15:00")).toBe("2027-07-15T19:00:00.000Z"); // EDT
+  });
+});

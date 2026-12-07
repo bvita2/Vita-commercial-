@@ -492,8 +492,8 @@ begin
         and a.action_type = gate and a.subject_type = 'opportunity' and a.subject_id = new.id) then
     raise exception 'Status % requires an approved % founder approval for this opportunity', new.status, gate;
   end if;
-  insert into opportunity_status_history(opportunity_id, from_status, to_status, approval_id, changed_by)
-  values (new.id, old.status, new.status, approval, auth.uid());
+  insert into opportunity_status_history(opportunity_id, from_status, to_status, approval_id, changed_by, note)
+  values (new.id, old.status, new.status, approval, auth.uid(), nullif(current_setting('vita.status_note', true), ''));
   perform write_audit('opportunity_status_change', 'opportunities', new.id::text,
     jsonb_build_object('from', old.status, 'to', new.status, 'approval_id', approval));
   return new;
@@ -705,3 +705,17 @@ grant select, insert, update, delete on all tables in schema public to authentic
 revoke insert, update, delete on audit_log from authenticated;
 grant select on v_dashboard_counts to authenticated;
 revoke execute on function public.expire_overdue_opportunities() from public, anon, authenticated;
+
+-- App entry point for status changes: passes the approval id to the guard trigger (transaction-local).
+create or replace function public.transition_opportunity(p_id uuid, p_to opportunity_status, p_approval_id uuid default null, p_note text default null)
+returns void language plpgsql security invoker set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'Only staff can change opportunity status'; end if;
+  perform set_config('vita.approval_id', coalesce(p_approval_id::text, ''), true);
+  perform set_config('vita.status_note', coalesce(left(p_note, 1000), ''), true);
+  update opportunities set status = p_to where id = p_id;
+  if not found then raise exception 'Opportunity not found'; end if;
+  perform set_config('vita.approval_id', '', true);
+  perform set_config('vita.status_note', '', true);
+end $$;
+revoke execute on function public.transition_opportunity(uuid, opportunity_status, uuid, text) from anon;

@@ -112,7 +112,12 @@ export const opportunityImportSchema = z.object({
   scopeSummary: optionalText(8000),
   disclosedValueDollars: z.coerce.number().min(0).max(1_000_000_000).optional().catch(undefined),
   estimatedValueDollars: z.coerce.number().min(0).max(1_000_000_000).optional().catch(undefined),
-  submissionDeadline: z.string().trim().optional().transform((v) => (v ? new Date(v).toISOString() : null)),
+  submissionDeadline: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? easternLocalToISO(v) : null))
+    .refine((v) => v === null || !Number.isNaN(Date.parse(v)), "Invalid date"),
   contractDurationMonths: z.coerce.number().int().min(0).max(240).optional().catch(undefined),
   requiredExperienceYears: z.coerce.number().int().min(0).max(50).optional().catch(undefined),
   insuranceRequirements: optionalText(2000),
@@ -127,6 +132,26 @@ export const opportunityImportSchema = z.object({
   procurementContact: optionalText(500),
 });
 export type OpportunityImportInput = z.infer<typeof opportunityImportSchema>;
+
+/**
+ * Converts a wall-clock "YYYY-MM-DDTHH:mm" in America/New_York (procurement
+ * deadlines are local) to a UTC ISO string, independent of server timezone.
+ */
+export function easternLocalToISO(local: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
+  if (!m) return local.includes("T") || local.includes("Z") ? new Date(local).toISOString() : "invalid";
+  const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  const offsetAt = (t: number) => {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(new Date(t))
+      .reduce<Record<string, number>>((a, p) => (p.type !== "literal" ? { ...a, [p.type]: Number(p.value) } : a), {});
+    return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute) - t;
+  };
+  let t = guess - offsetAt(guess);
+  t = guess - offsetAt(t);
+  return new Date(t).toISOString();
+}
 
 /** Helper for FormData with repeated checkbox names. */
 export function formDataToObject(fd: FormData, arrayKeys: string[] = []): Record<string, unknown> {

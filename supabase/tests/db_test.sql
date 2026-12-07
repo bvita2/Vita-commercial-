@@ -147,7 +147,22 @@ select pg_temp.assert((select qualified_opportunities from v_dashboard_counts) =
 select pg_temp.assert((select collected_cents from v_dashboard_counts) = 500000, 'collected reported separately');
 select pg_temp.assert((select invoiced_cents from v_dashboard_counts) = 500000, 'invoiced reported separately');
 
-\echo '11. Automation defaults to stopped'
+\echo '11. transition_opportunity() RPC enforces gates and blocks non-staff'
+insert into opportunities(id, title, source, source_url, dedupe_key, issuing_organization, status, submission_deadline)
+values ('00000000-0000-0000-0000-00000000b003','RPC bid','other','https://x','k-rpc','City Y','awaiting_approval', now() + interval '9 days');
+set role authenticated;
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000002"}';
+select pg_temp.expect_error($$select transition_opportunity('00000000-0000-0000-0000-00000000b003','submitted')$$, 'requires an approved');
+-- approval for a DIFFERENT opportunity cannot be reused
+select pg_temp.expect_error($$select transition_opportunity('00000000-0000-0000-0000-00000000b003','submitted','00000000-0000-0000-0000-00000000c001')$$, 'requires an approved');
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000003"}';
+select pg_temp.expect_error($$select transition_opportunity('00000000-0000-0000-0000-00000000b003','no_bid')$$, 'Only staff');
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000002"}';
+select transition_opportunity('00000000-0000-0000-0000-00000000b003','no_bid', null, 'Subcontracting prohibited');
+select pg_temp.assert((select note from opportunity_status_history where opportunity_id='00000000-0000-0000-0000-00000000b003' order by id desc limit 1) = 'Subcontracting prohibited', 'note saved');
+reset role;
+
+\echo '12. Automation defaults to stopped'
 select pg_temp.assert((select kill_switch_engaged from automation_settings) = true, 'kill switch on by default');
 select pg_temp.assert((select integrations_mode from automation_settings) = 'read_only', 'read-only integrations by default');
 
