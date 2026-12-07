@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
+import "@fontsource/montserrat/700.css";
+import "@fontsource/montserrat/800.css";
 import "./globals.css";
 import { env } from "@/lib/env";
 import { site } from "@/lib/site";

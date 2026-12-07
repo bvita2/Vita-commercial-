@@ -10,7 +10,7 @@ export const COMMAND_NAV: { href: string; label: string; phase?: number }[] = [
   { href: "/app/proposals", label: "Proposals", phase: 4 },
   { href: "/app/contracts", label: "Active Contracts", phase: 4 },
   { href: "/app/operations", label: "Operations", phase: 5 },
-  { href: "/app/finance", label: "Finance", phase: 3 },
+  { href: "/app/finance", label: "Finance" },
   { href: "/app/compliance", label: "Compliance", phase: 3 },
   { href: "/app/communications", label: "Communications", phase: 4 },
   { href: "/app/ai-activity", label: "AI Activity", phase: 6 },

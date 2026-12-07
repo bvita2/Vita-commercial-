@@ -8,8 +8,10 @@
   --color-navy-700: #22394f;
   --color-navy-100: #e4e9ef;
   --color-stone-25: #faf9f7;
-  --color-brass-600: #8c6b3e;
-  --color-brass-500: #a7834f;
+  --color-brass-600: #a57a2c;
+  --color-brass-500: #d9ad55;
+  --color-brass-100: #f6ecd6;
+  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --color-ok: #2f6b4f;
   --color-warn: #8a5a12;
   --color-bad: #8f2d2d;
@@ -29,6 +31,7 @@ body {
 h1, h2, h3 {
   letter-spacing: -0.02em;
 }
+.font-display { font-family: var(--font-display); }
 
 :focus-visible {
   outline: 2px solid var(--color-brass-500);
@@ -40,6 +43,9 @@ h1, h2, h3 {
 }
 .label {
   @apply mb-1 block text-sm font-medium text-navy-800;
+}
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2 rounded-md bg-brass-500 px-6 py-3 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-[#e4bd6c];
 }
 .btn-primary {
   @apply inline-flex items-center justify-center rounded-md bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-700 disabled:opacity-60;
