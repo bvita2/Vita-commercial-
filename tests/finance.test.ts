@@ -80,7 +80,7 @@ describe("computeCashFlow", () => {
   const econ: EconomicsInput = { ...zeroOpex, customerMonthlyCents: 500_000, vendorMonthlyCents: 350_000, adminMonthlyCents: 30_000 };
 
   it("models fronting vendor payments when customer pays slower", () => {
-    const r = computeCashFlow({ economics: econ, startDate: "2027-01-01", termMonths: 3, customerPaymentDays: 45, vendorPaymentDays: 15, oneTimeStartupCents: 50_000, availableWorkingCapitalCents: 500_000 });
+    const r = computeCashFlow({ economics: econ, startDate: "2027-01-01", termMonths: 3, customerPaymentDays: 45, vendorPaymentDays: 15, oneTimeStartupCents: 50_000, availableWorkingCapitalCents: 1_000_000 });
     // Startup 500 + admin 300 (Jan 31) + vendor 3,500 (Feb 15) + admin 300 (Feb 28)
     // + vendor 3,500 (Mar 15) all land before the first customer payment on Mar 17.
     expect(r.requiredWorkingCapitalCents).toBe(50_000 + 30_000 + 350_000 + 30_000 + 350_000);
