@@ -9,7 +9,7 @@ export const site = {
   subhead: "Commercial facility services coordinated through a network of qualified local service providers.",
   region: "Central Florida",
   // TODO(founder): add registered business address/phone once obtained (required for outreach compliance).
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "proposals@vitacommercial.example",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || null, // hidden until a real address is configured
 };
 
 export interface ServiceArea {

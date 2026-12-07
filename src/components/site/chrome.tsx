@@ -75,7 +75,7 @@ export function SiteFooter() {
             <li><Link href="/request-proposal">Request a Service Proposal</Link></li>
             <li><Link href="/partners">Become a Service Partner</Link></li>
             <li><Link href="/sign-in">Sign In</Link></li>
-            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
           </ul>
         </div>
       </div>

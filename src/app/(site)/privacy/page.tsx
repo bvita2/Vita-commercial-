@@ -13,7 +13,7 @@ export default function Privacy() {
         <p>We collect the information you submit in our proposal request and service partner forms (such as your name, company, email, phone, and property or business details) to respond to you and evaluate a working relationship.</p>
         <p>We do not sell personal information. We share information with service partners only as needed to scope and deliver services you request.</p>
         <p>We keep a hashed (not raw) network identifier with submissions to prevent abuse. Form data is stored with our database provider.</p>
-        <p>To ask us to access, correct, or delete your information, or to stop receiving email from us, contact {site.email}.</p>
+        <p>To ask us to access, correct, or delete your information, or to stop receiving email from us, contact us{site.email ? ` at ${site.email}` : " through the proposal request form"}.</p>
       </section>
     </>
   );
